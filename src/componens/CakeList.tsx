@@ -1,4 +1,4 @@
-import { use, useEffect, useState } from "react";
+import { use, useEffect, useState, type SubmitEvent, } from "react";
 
 function CakeList(){
 
@@ -18,6 +18,12 @@ function CakeList(){
     const [cakes, setCakes] =useState<Cake[]>([])
     const [error, setError] = useState("")
     const [loading, setLoading] = useState(true)
+
+    const [name, setName] = useState("")
+    const [price, setPrice] = useState(0)
+    const [meret, setMeret] = useState(0)
+    const [fajta, setFajta] = useState<Caketype>("chocolate")
+    const [lactoseFree, setLactoseFree] = useState(false)
 
     useEffect(() => {
         const adatLekeres = async () => {
@@ -40,6 +46,38 @@ function CakeList(){
         }
         adatLekeres();
     }, []);
+
+    const adatFelvetel = async(e: SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault()
+
+        const newCake ={
+            name: name.trim(),
+            price: Number(price),
+            meret: Number(meret),
+            fajta,
+            lactoseFree
+        }
+
+        try{
+            const response = await fetch(API, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(newCake)
+            })
+
+            if(!response.ok){
+                throw new Error("Hiba történt a sütemény mentésekor!") 
+            }
+
+            const savedCakes: Cake = await response.json()
+            setCakes((elozo) => [...elozo, savedCakes])
+
+        }catch(error){
+            
+        }
+    }
     
     if(error){
         return <>
@@ -54,6 +92,52 @@ function CakeList(){
     }
 
     return<>
+        <h2>Sütemények felvétele</h2>
+
+        <form onSubmit={adatFelvetel}>
+            <label htmlFor="name">Add meg a sütemény nevét:
+                <br />
+                <input type="text" name="name" id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)} />
+            </label>
+            <br />
+
+            <label htmlFor="price">Add meg a sütemény árát:
+                <br />
+                <input type="number" name="price" id="price"
+                value={price}
+                onChange={(e) => setPrice(Number(e.target.value))} />
+            </label>
+            <br />
+            
+            <label htmlFor="meret">Add meg a sütemény méretét:
+                <br />
+                <input type="number" name="meret" id="meret"
+                value={meret}
+                onChange={(e) => setMeret(Number(e.target.value))} />
+            </label>
+            <br />
+
+            <label htmlFor="fajta">Válassz az opciók közül
+                <br />
+                <select name="fajta" id="fajta" value={fajta} onChange={(e) => setFajta(e.target.value as Caketype)}>
+                    <option value="chocolate">Csoki</option>
+                    <option value="strawberry">Eper</option>
+                    <option value="drummer">Dobos</option>
+                </select>
+            </label>
+            <br />
+
+            <label htmlFor="lactoseFree">
+                Laktózmentes?
+                <br />
+                <input type="checkbox" name="lactoseFree" id="lactoseFree"  checked={lactoseFree} onChange={(e) => setLactoseFree(e.target.checked)}/>
+            </label>
+            <br />
+            <button type="submit">Hozzáadás</button>
+        </form>
+
         <h2>Sütemények listája</h2>
         {
             cakes.length === 0 ? (
