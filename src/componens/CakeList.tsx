@@ -4,6 +4,10 @@ function CakeList(){
 
     type Caketype = "chocolate" | "strawberry" | "drummer";
 
+    interface ValidationError{
+        messege: string[]
+    }
+
     interface Cake{
         id: number
         name: string
@@ -80,7 +84,11 @@ function CakeList(){
                 body: JSON.stringify(newCake)
             })
 
-            if(!response.ok){
+            if(response.status == 400){
+                const hibauzenet: ValidationError = await response.json();
+                throw new Error(hibauzenet.messege.join('; '))
+            }
+            else if(!response.ok){
                 throw new Error("Hiba történt a sütemény mentésekor!") 
             }
 
