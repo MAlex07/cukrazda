@@ -25,6 +25,9 @@ function CakeList(){
     const [fajta, setFajta] = useState<Caketype>("chocolate")
     const [lactoseFree, setLactoseFree] = useState(false)
 
+    const [formError, setFormError] = useState("")
+    const [formSucces, setFormSucces] = useState("")
+
     useEffect(() => {
         const adatLekeres = async () => {
             try{
@@ -49,6 +52,16 @@ function CakeList(){
 
     const adatFelvetel = async(e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault()
+        setFormError("")
+        setFormSucces("")
+
+
+        if(!name.trim()){
+            setFormError("A sütemény neve kötelező");
+            return
+        }
+
+
 
         const newCake ={
             name: name.trim(),
@@ -74,8 +87,14 @@ function CakeList(){
             const savedCakes: Cake = await response.json()
             setCakes((elozo) => [...elozo, savedCakes])
 
+            setName("")
+            setPrice(0)
+            setMeret(0)
+            setFajta("chocolate")
+            setLactoseFree(false)
+
         }catch(error){
-            
+            setError(error instanceof Error ? error.message: "Ismeretlen hiba történt!")
         }
     }
     
@@ -137,6 +156,9 @@ function CakeList(){
             <br />
             <button type="submit">Hozzáadás</button>
         </form>
+
+        {formError && <p>{formError}</p>}
+        {formSucces && <p>{formSucces}</p>}
 
         <h2>Sütemények listája</h2>
         {
